@@ -148,7 +148,7 @@ func TestOtherStatusIsAPIError(t *testing.T) {
 		w.WriteHeader(status)
 	}))
 	defer srv.Close()
-	_, err := newTestClient(srv).Get(context.Background(), "opr", nil)
+	_, err = newTestClient(srv).Get(context.Background(), "opr", nil)
 	var apiErr *APIError
 	if !errors.As(err, &apiErr) || apiErr.Status != status {
 		t.Fatalf("err = %v", err)

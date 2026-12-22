@@ -42,7 +42,7 @@ const seen: { url: string; accept: string | undefined }[] = [];
 const retryHits = new Map<number, number>();
 let server: Server;
 let base = "";
-const responseBody = JSON.parse(values("response_body")[0]);
+const responseBody = JSON.parse(values("response_body")[0] ?? "{}");
 const retryAttempts = Number(values("retry_attempts")[0]);
 
 before(async () => {
