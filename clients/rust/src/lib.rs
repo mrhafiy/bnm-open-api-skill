@@ -228,8 +228,11 @@ pub struct UreqTransport {
 #[cfg(feature = "ureq-transport")]
 impl UreqTransport {
     pub fn new() -> Self {
+        let config = ureq::Agent::config_builder()
+            .http_status_as_error(false)
+            .build();
         UreqTransport {
-            agent: ureq::AgentBuilder::new().build(),
+            agent: ureq::Agent::new_with_config(config),
         }
     }
 }
@@ -244,25 +247,23 @@ impl Default for UreqTransport {
 #[cfg(feature = "ureq-transport")]
 impl Transport for UreqTransport {
     fn get(&self, url: &str, accept: &str, timeout: Duration) -> Result<RawResponse, String> {
-        let result = self
+        let mut resp = self
             .agent
             .get(url)
-            .set("Accept", accept)
-            .set("User-Agent", USER_AGENT)
-            .timeout(timeout)
-            .call();
-        match result {
-            Ok(resp) => {
-                let status = resp.status();
-                let body = resp.into_string().map_err(|e| e.to_string())?;
-                Ok(RawResponse { status, body })
-            }
-            Err(ureq::Error::Status(status, resp)) => Ok(RawResponse {
-                status,
-                body: resp.into_string().unwrap_or_default(),
-            }),
-            Err(ureq::Error::Transport(t)) => Err(t.to_string()),
-        }
+            .header("Accept", accept)
+            .header("User-Agent", USER_AGENT)
+            .config()
+            .timeout_global(Some(timeout))
+            .build()
+            .call()
+            .map_err(|e| e.to_string())?;
+
+        let status = resp.status().as_u16();
+        let body = resp
+            .body_mut()
+            .read_to_string()
+            .map_err(|e| e.to_string())?;
+        Ok(RawResponse { status, body })
     }
 }
 

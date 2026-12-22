@@ -23,5 +23,5 @@ ureq-transport = ["dep:ureq"]
 json = ["dep:serde_json"]
 
 [dependencies]
-ureq = { version = "2", optional = true }
+ureq = { version = "3.6", optional = true }
 serde_json = { version = "1", optional = true }
