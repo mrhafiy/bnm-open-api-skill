@@ -17,7 +17,7 @@ import (
 	"os"
 	"strings"
 
-	bnm "github.com/YOUR-USERNAME/bnm-open-api-skill/clients/go"
+	bnm "github.com/mrhafiy/bnm-open-api-skill/clients/go"
 )
 
 type queryFlags []string
